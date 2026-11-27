@@ -1,0 +1,77 @@
+
+services:
+  etcd1:
+    build:
+      context: .
+      dockerfile: Dockerfile.etcd
+    container_name: etcd1
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "2379:2379"
+    command:
+      - --name=etcd1
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://172.28.0.11:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://172.28.0.11:2380
+      - --initial-cluster=etcd1=http://172.28.0.11:2380,etcd2=http://172.28.0.12:2380,etcd3=http://172.28.0.13:2380
+      - --initial-cluster-token=etcd-chaos-cluster
+      - --initial-cluster-state=new
+    networks:
+      etcd_net:
+        ipv4_address: 172.28.0.11
+
+  etcd2:
+    build:
+      context: .
+      dockerfile: Dockerfile.etcd
+    container_name: etcd2
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "22379:2379"
+    command:
+      - --name=etcd2
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://172.28.0.12:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://172.28.0.12:2380
+      - --initial-cluster=etcd1=http://172.28.0.11:2380,etcd2=http://172.28.0.12:2380,etcd3=http://172.28.0.13:2380
+      - --initial-cluster-token=etcd-chaos-cluster
+      - --initial-cluster-state=new
+    networks:
+      etcd_net:
+        ipv4_address: 172.28.0.12
+
+  etcd3:
+    build:
+      context: .
+      dockerfile: Dockerfile.etcd
+    container_name: etcd3
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "32379:2379"
+    command:
+      - --name=etcd3
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://172.28.0.13:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://172.28.0.13:2380
+      - --initial-cluster=etcd1=http://172.28.0.11:2380,etcd2=http://172.28.0.12:2380,etcd3=http://172.28.0.13:2380
+      - --initial-cluster-token=etcd-chaos-cluster
+      - --initial-cluster-state=new
+    networks:
+      etcd_net:
+        ipv4_address: 172.28.0.13
+
+networks:
+  etcd_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

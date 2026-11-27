@@ -1,0 +1,30 @@
+[project]
+name = "distributed-consistency-test-harness"
+version = "0.1.0"
+description = "A pluggable Python/Pytest fault-injection and invariant-verification harness for testing strong consistency in distributed systems."
+authors = [
+    { name = "anjali", email = "anjalicg2001@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "docker>=7.2.0",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+distributed-consistency-test-harness = "distributed_consistency_test_harness:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short"
